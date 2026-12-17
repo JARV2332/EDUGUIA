@@ -560,7 +560,9 @@ ALTER TABLE public.diploma_certificados
   ADD COLUMN IF NOT EXISTS pdf_generado_url TEXT;
 
 -- ========== migrations\022_diplomas_public_files.sql ==========
-CREATE OR REPLACE FUNCTION public.get_diploma_by_token(p_token TEXT)
+DROP FUNCTION IF EXISTS public.get_diploma_by_token(TEXT);
+
+CREATE FUNCTION public.get_diploma_by_token(p_token TEXT)
 RETURNS TABLE (
   certificado_id UUID,
   alumno_nombre TEXT,

@@ -1,6 +1,8 @@
 -- Incluir archivos generados en validación pública
 
-CREATE OR REPLACE FUNCTION public.get_diploma_by_token(p_token TEXT)
+DROP FUNCTION IF EXISTS public.get_diploma_by_token(TEXT);
+
+CREATE FUNCTION public.get_diploma_by_token(p_token TEXT)
 RETURNS TABLE (
   certificado_id UUID,
   alumno_nombre TEXT,
