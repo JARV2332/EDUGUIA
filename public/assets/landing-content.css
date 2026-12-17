@@ -333,18 +333,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 12% 16% 18%;
+  justify-content: flex-start;
+  padding: 36% 12% 0;
   text-align: center;
   pointer-events: none;
 }
 
+.certificado-card__overlay--solo-nombre .certificado-card__curso,
+.certificado-card__overlay--solo-nombre .certificado-card__fecha {
+  display: none;
+}
+
 .certificado-card__nombre {
-  margin: 0 0 8px;
-  font-size: clamp(1.25rem, 3.5vw, 2rem);
-  font-weight: 800;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.1rem, 3.2vw, 1.85rem);
+  font-weight: 700;
   color: #1a4d7a;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  text-shadow:
+    0 0 3px #fff,
+    0 0 6px #fff,
+    0 1px 0 #fff;
 }
 
 .certificado-card__curso {
@@ -374,6 +383,17 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
+.certificado-card__qr--small {
+  right: 3%;
+  bottom: 4%;
+  padding: 6px;
+}
+
+.certificado-card__qr--small span {
+  font-size: 0.55rem;
+  max-width: 72px;
+}
+
 .certificado-card__qr span {
   font-size: 0.62rem;
   font-weight: 600;
@@ -381,6 +401,17 @@
   text-align: center;
   max-width: 100px;
   line-height: 1.2;
+}
+
+.certificado-card__fallback-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--eduguia-muted);
 }
 
 .certificado-copy h1 {

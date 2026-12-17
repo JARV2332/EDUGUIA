@@ -3,7 +3,8 @@ export const maxDuration = 300;
 
 import { requireDiplomaAdmin } from "@/lib/diplomas/require-diploma-admin";
 import { parseListaAlumnos } from "@/lib/diplomas/parse-alumnos";
-import { uploadDiplomaAsset } from "@/lib/diplomas/storage";
+import type { DiplomaLayoutOverrides } from "@/lib/diplomas/auto-layout";
+import { renderAndStoreCertificadoFiles } from "@/lib/diplomas/render-stored-cert";
 import { certificadoPublicUrl, newCertificadoToken } from "@/lib/diplomas/urls";
 
 type AlumnoInput = { alumno_nombre: string; curso_nombre: string };
@@ -14,6 +15,7 @@ type GenerarBody = {
   lista_alumnos?: string;
   alumnos?: AlumnoInput[];
   fecha_emision?: string;
+  layout?: DiplomaLayoutOverrides;
 };
 
 export async function POST(request: Request) {
@@ -85,34 +87,22 @@ export async function POST(request: Request) {
       return Response.json({ error: error.message, needsMigration: error.code === "42P01" }, { status: 500 });
     }
 
-    const { renderDiplomaPdf, renderDiplomaPng } = await import("@/lib/diplomas/render-diploma");
+    const layoutOverrides = body.layout ?? null;
 
     const certificados = [];
     const errores: string[] = [];
 
     for (const cert of inserted ?? []) {
       try {
-        const pngBuffer = await renderDiplomaPng({
-          plantillaUrl: plantilla.imagen_url,
-          token: cert.token,
-          alumnoNombre: cert.alumno_nombre,
-          cursoNombre: cert.curso_nombre,
-          fechaEmision: cert.fecha_emision,
-        });
-        const pdfBuffer = await renderDiplomaPdf(pngBuffer, cert.alumno_nombre);
-        const imagenUrl = await uploadDiplomaAsset(cert.id, "png", pngBuffer);
-        const pdfUrl = await uploadDiplomaAsset(cert.id, "pdf", pdfBuffer);
-
-        const { error: upErr } = await auth.adminDb
-          .from("diploma_certificados")
-          .update({ imagen_generada_url: imagenUrl, pdf_generado_url: pdfUrl })
-          .eq("id", cert.id);
-
-        if (upErr) errores.push(`${cert.alumno_nombre}: ${upErr.message}`);
+        const files = await renderAndStoreCertificadoFiles(
+          auth.adminDb,
+          plantilla.imagen_url,
+          cert,
+          layoutOverrides
+        );
         certificados.push({
           ...cert,
-          imagen_generada_url: imagenUrl,
-          pdf_generado_url: pdfUrl,
+          ...files,
           url_validacion: certificadoPublicUrl(cert.token),
         });
       } catch (e) {

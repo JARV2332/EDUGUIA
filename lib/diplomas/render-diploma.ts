@@ -1,5 +1,9 @@
 import { certificadoPublicUrl } from "@/lib/diplomas/urls";
-import { computeAutoLayout, escapeSvgText } from "@/lib/diplomas/auto-layout";
+import {
+  applyLayoutOverrides,
+  type DiplomaLayoutOverrides,
+  escapeSvgText,
+} from "@/lib/diplomas/auto-layout";
 
 export type RenderDiplomaInput = {
   plantillaUrl: string;
@@ -7,6 +11,7 @@ export type RenderDiplomaInput = {
   alumnoNombre: string;
   cursoNombre: string;
   fechaEmision: string;
+  layoutOverrides?: DiplomaLayoutOverrides | null;
 };
 
 function formatFecha(iso: string): string {
@@ -35,7 +40,7 @@ export async function renderDiplomaPng(input: RenderDiplomaInput): Promise<Buffe
   const meta = await sharp(template).metadata();
   const width = meta.width ?? 1600;
   const height = meta.height ?? 1131;
-  const layout = computeAutoLayout(width, height);
+  const layout = applyLayoutOverrides(width, height, input.layoutOverrides);
 
   const nombreSize = Math.round(width * layout.nombreFontRatio);
   const nombreY = height * layout.nombreY;

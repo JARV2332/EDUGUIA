@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Award, Copy, Download, ExternalLink, FileSpreadsheet, Upload, Ban } from "lucide-react";
+import { Award, Copy, Download, ExternalLink, FileSpreadsheet, Upload, Ban, RefreshCw } from "lucide-react";
+import { DiplomaLayoutEditor, useDiplomaLayout } from "@/components/admin/diploma-layout-editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -62,6 +63,8 @@ export default function AdminDiplomasPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [previewNombre, setPreviewNombre] = useState("Nombre de alumno");
+  const { layout, update, reset } = useDiplomaLayout(plantillaId);
 
   const alumnosParaGenerar = useMemo(() => {
     if (alumnosImportados.length > 0) return alumnosImportados;
@@ -121,7 +124,7 @@ export default function AdminDiplomasPage() {
       if (id) setPlantillaId(id);
     }
     if (!silent) {
-      setMessage("Plantilla subida. Ya puedes generar diplomas con nombre, curso y QR.");
+      setMessage("Plantilla subida. Al generar solo se agrega el nombre del alumno y el QR de validación.");
     }
     setArchivoPlantilla(null);
     if (!id) await load();
@@ -197,6 +200,7 @@ export default function AdminDiplomasPage() {
     };
     if (alumnosParaGenerar?.length) payload.alumnos = alumnosParaGenerar;
     else payload.lista_alumnos = lista;
+    payload.layout = layout;
 
     const res = await fetch("/api/admin/diplomas/generar", {
       method: "POST",
@@ -218,6 +222,23 @@ export default function AdminDiplomasPage() {
     setLista("");
     setAlumnosImportados([]);
     setArchivoLista(null);
+    await load();
+  };
+
+  const regenerarCert = async (cert: Certificado) => {
+    setBusy(true);
+    setError(null);
+    const res = await fetch(`/api/admin/diplomas/certificados/${cert.id}/regenerar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ layout }),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setError(`Regenerar: ${await readError(res)}`);
+      return;
+    }
+    setMessage(`Diploma de ${cert.alumno_nombre} actualizado con el diseño actual.`);
     await load();
   };
 
@@ -407,6 +428,24 @@ export default function AdminDiplomasPage() {
         </Card>
       </div>
 
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>3. Editor visual</CardTitle>
+          <CardDescription>Ajusta posición del nombre y tamaño del QR. Usa vista previa antes de generar.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DiplomaLayoutEditor
+            plantillaId={plantillaId}
+            layout={layout}
+            update={update}
+            reset={reset}
+            previewNombre={previewNombre}
+            busy={busy}
+            onPreviewNombreChange={setPreviewNombre}
+          />
+        </CardContent>
+      </Card>
+
       <Card className="mt-8">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
           <div>
@@ -466,6 +505,17 @@ export default function AdminDiplomasPage() {
                         </Button>
                       )}
                       <img src={`/api/public/certificado/${c.token}/qr`} alt="" width={40} height={40} className="rounded border" />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        title="Volver a generar PNG/PDF con el diseño del editor"
+                        onClick={() => void regenerarCert(c)}
+                      >
+                        <RefreshCw className="mr-1 h-3.5 w-3.5" />
+                        Rediseñar
+                      </Button>
                       <Button type="button" variant={c.revocado ? "secondary" : "destructive"} size="sm" disabled={busy} onClick={() => void toggleRevocar(c)}>
                         <Ban className="mr-1 h-3.5 w-3.5" />
                         {c.revocado ? "Restaurar" : "Revocar"}

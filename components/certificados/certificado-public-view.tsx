@@ -79,17 +79,16 @@ export function CertificadoPublicView({
                   {data.plantilla_imagen_url && (
                     <img src={data.plantilla_imagen_url} alt="" className="certificado-card__bg" loading="eager" />
                   )}
-                  <div className="certificado-card__overlay">
+                  <div className="certificado-card__overlay certificado-card__overlay--solo-nombre">
                     <p className="certificado-card__nombre">{data.alumno_nombre}</p>
-                    <p className="certificado-card__curso">{data.curso_nombre}</p>
-                    {data.fecha_emision && (
-                      <p className="certificado-card__fecha">{formatFecha(data.fecha_emision)}</p>
-                    )}
                   </div>
-                  <div className="certificado-card__qr">
-                    <img src={qrSrc} width={120} height={120} alt="Código QR de validación EduKids" />
+                  <div className="certificado-card__qr certificado-card__qr--small">
+                    <img src={qrSrc} width={72} height={72} alt="Código QR de validación EduKids" />
                     <span>Validar en edukidsgt.com</span>
                   </div>
+                  <p className="certificado-card__fallback-note">
+                    Vista temporal. Si ves «Descargar PNG/PDF», usa ese archivo como diploma oficial.
+                  </p>
                 </>
               )}
             </div>

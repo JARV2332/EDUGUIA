@@ -4,6 +4,12 @@
   "functions": {
     "app/api/admin/diplomas/generar/route.ts": {
       "maxDuration": 300
+    },
+    "app/api/admin/diplomas/vista-previa/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/admin/diplomas/certificados/[id]/regenerar/route.ts": {
+      "maxDuration": 300
     }
   },
   "headers": [
