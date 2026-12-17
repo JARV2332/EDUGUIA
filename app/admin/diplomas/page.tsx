@@ -293,7 +293,7 @@ export default function AdminDiplomasPage() {
         </h1>
         <p className="mt-2 max-w-3xl text-muted-foreground">
           Sube el arte del diploma (imagen). Importa alumnos por CSV/Excel o pegando nombres. Se generan PNG y PDF con nombre
-          y QR incrustados, con posición automática según el tamaño del arte.
+          Solo se imprime el nombre del alumno y un QR pequeño de validación; curso y fecha quedan en tu plantilla.
         </p>
       </header>
 
@@ -311,7 +311,7 @@ export default function AdminDiplomasPage() {
         <Card>
           <CardHeader>
             <CardTitle>1. Plantilla (arte del diploma)</CardTitle>
-            <CardDescription>PNG, JPG o PDF (primera página). El nombre, curso y QR se colocan solos.</CardDescription>
+            <CardDescription>PNG o JPG con el texto del curso ya incluido. Solo agregamos el nombre y el QR.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">

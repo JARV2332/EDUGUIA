@@ -38,27 +38,38 @@ export async function renderDiplomaPng(input: RenderDiplomaInput): Promise<Buffe
   const layout = computeAutoLayout(width, height);
 
   const nombreSize = Math.round(width * layout.nombreFontRatio);
-  const cursoSize = Math.round(width * layout.cursoFontRatio);
-  const fechaSize = Math.round(width * layout.fechaFontRatio);
+  const nombreY = height * layout.nombreY;
   const fechaText = formatFecha(input.fechaEmision);
+
+  const extraLines = layout.soloNombre
+    ? ""
+    : `
+  <text x="50%" y="${height * layout.cursoY}" text-anchor="middle" class="curso" font-size="${Math.round(width * layout.cursoFontRatio)}px">${escapeSvgText(input.cursoNombre)}</text>
+  <text x="50%" y="${height * layout.fechaY}" text-anchor="middle" class="fecha" font-size="${Math.round(width * layout.fechaFontRatio)}px">${escapeSvgText(fechaText)}</text>`;
 
   const textSvg = `
 <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
   <style>
-    .nombre { font-family: Arial, Helvetica, sans-serif; font-weight: 700; fill: #1a4d7a; }
+    .nombre {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      fill: #1a4d7a;
+      stroke: #ffffff;
+      stroke-width: ${Math.max(2, Math.round(nombreSize * 0.08))}px;
+      paint-order: stroke fill;
+    }
     .curso { font-family: Arial, Helvetica, sans-serif; font-weight: 600; fill: #0f766e; }
     .fecha { font-family: Arial, Helvetica, sans-serif; font-weight: 500; fill: #475569; }
   </style>
-  <text x="50%" y="${height * layout.nombreY}" text-anchor="middle" class="nombre" font-size="${nombreSize}px">${escapeSvgText(input.alumnoNombre)}</text>
-  <text x="50%" y="${height * layout.cursoY}" text-anchor="middle" class="curso" font-size="${cursoSize}px">${escapeSvgText(input.cursoNombre)}</text>
-  <text x="50%" y="${height * layout.fechaY}" text-anchor="middle" class="fecha" font-size="${fechaSize}px">${escapeSvgText(fechaText)}</text>
+  <text x="50%" y="${nombreY}" text-anchor="middle" class="nombre" font-size="${nombreSize}px">${escapeSvgText(input.alumnoNombre)}</text>${extraLines}
 </svg>`;
 
   const qrSize = Math.round(width * layout.qrSizeRatio);
   const qrPng = await QRCode.toBuffer(certificadoPublicUrl(input.token), {
     type: "png",
     width: qrSize,
-    margin: 1,
+    margin: 0,
+    errorCorrectionLevel: "M",
     color: { dark: "#1a4d7a", light: "#ffffff" },
   });
 
