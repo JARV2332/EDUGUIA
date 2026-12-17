@@ -1,5 +1,5 @@
 # EDUGUIA - Supabase
-# Enlazar proyecto: npx supabase link --project-ref tvqbhxprglnrkvrfawqi
+# Enlazar proyecto: npx supabase link --project-ref tijbsmhzszioatizjnpd
 # Aplicar migraciones: npx supabase db push
 
 [api]

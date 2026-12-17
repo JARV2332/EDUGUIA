@@ -9,6 +9,12 @@ export const EDUKIDS_PUBLIC_PATHS = new Set([
   "/pestana",
 ]);
 
+/** Validación pública de diplomas (QR) */
+export function isCertificadoPublicPath(path: string): boolean {
+  const normalized = normalizePathname(path);
+  return normalized.startsWith("/certificado/");
+}
+
 export function normalizePathname(path: string): string {
   if (path.length > 1 && path.endsWith("/")) return path.slice(0, -1);
   return path;
@@ -25,6 +31,7 @@ export function isEdukidsPublicPath(path: string): boolean {
 /** Rutas activas mientras EDUGUIA/campus/docente están pausados. */
 export function isAllowedWhileEduguiaPaused(path: string): boolean {
   if (isEdukidsPublicPath(path)) return true;
+  if (isCertificadoPublicPath(path)) return true;
 
   const normalized = normalizePathname(path);
 

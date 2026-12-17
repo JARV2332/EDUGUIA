@@ -267,6 +267,185 @@
   text-decoration: underline;
 }
 
+/* —— Validación pública de diplomas —— */
+.certificado-page {
+  padding-bottom: 48px;
+}
+
+.certificado-valid-badge {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  border-radius: calc(var(--eduguia-radius) + 4px);
+  background: linear-gradient(135deg, #ecfdf5, #f0f9ff);
+  border: 2px solid #34d399;
+}
+
+.certificado-valid-badge__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.certificado-valid-badge p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--eduguia-muted);
+  line-height: 1.5;
+}
+
+.certificado-card {
+  margin-bottom: 32px;
+}
+
+.certificado-card__frame {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  aspect-ratio: 297 / 210;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(26, 77, 122, 0.18);
+  background: #fff;
+}
+
+.certificado-card__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.certificado-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12% 16% 18%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.certificado-card__nombre {
+  margin: 0 0 8px;
+  font-size: clamp(1.25rem, 3.5vw, 2rem);
+  font-weight: 800;
+  color: #1a4d7a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.certificado-card__curso {
+  margin: 0;
+  font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+  font-weight: 600;
+  color: #0f766e;
+}
+
+.certificado-card__fecha {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.certificado-card__qr {
+  position: absolute;
+  right: 5%;
+  bottom: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.certificado-card__qr span {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #1a4d7a;
+  text-align: center;
+  max-width: 100px;
+  line-height: 1.2;
+}
+
+.certificado-copy h1 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  color: var(--eduguia-secondary);
+}
+
+.certificado-copy p {
+  line-height: 1.65;
+  color: var(--eduguia-text);
+}
+
+.certificado-copy__legal {
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: var(--eduguia-muted);
+}
+
+.certificado-invalid {
+  max-width: 32rem;
+  margin: 48px auto;
+  text-align: center;
+  padding: 32px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(26, 77, 122, 0.1);
+}
+
+.certificado-invalid h1 {
+  margin: 0 0 12px;
+  color: var(--eduguia-secondary);
+}
+
+.certificado-card__bg--final {
+  object-fit: contain;
+  background: #fff;
+}
+
+.certificado-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.certificado-print {
+  margin-bottom: 20px;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .certificado-valid-badge,
+  .certificado-copy,
+  .certificado-print {
+    display: none !important;
+  }
+
+  .certificado-card__frame {
+    box-shadow: none;
+    max-width: 100%;
+  }
+}
+
 .course-card__cta {
   width: 100%;
 }

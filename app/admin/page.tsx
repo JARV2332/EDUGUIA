@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Calculator, Inbox, Plus, UserPlus, Users } from "lucide-react";
+import { Award, BookOpen, Calculator, Inbox, Plus, UserPlus, Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -52,6 +52,18 @@ export default function AdminHomePage() {
           <CardContent>
             <Button asChild>
               <Link href="/admin/cotizaciones">Crear cotización</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Award className="mb-2 h-8 w-8 text-primary" />
+            <CardTitle>Diplomas</CardTitle>
+            <CardDescription>Plantilla, listado de alumnos y certificados con QR verificable.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link href="/admin/diplomas">Generar diplomas</Link>
             </Button>
           </CardContent>
         </Card>
