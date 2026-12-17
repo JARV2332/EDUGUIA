@@ -1,6 +1,3 @@
-import sharp from "sharp";
-import QRCode from "qrcode";
-import { jsPDF } from "jspdf";
 import { certificadoPublicUrl } from "@/lib/diplomas/urls";
 import { computeAutoLayout, escapeSvgText } from "@/lib/diplomas/auto-layout";
 
@@ -31,6 +28,9 @@ async function fetchTemplateBuffer(url: string): Promise<Buffer> {
 }
 
 export async function renderDiplomaPng(input: RenderDiplomaInput): Promise<Buffer> {
+  const { default: sharp } = await import("sharp");
+  const QRCode = await import("qrcode");
+
   const template = await fetchTemplateBuffer(input.plantillaUrl);
   const meta = await sharp(template).metadata();
   const width = meta.width ?? 1600;
@@ -75,6 +75,9 @@ export async function renderDiplomaPng(input: RenderDiplomaInput): Promise<Buffe
 }
 
 export async function renderDiplomaPdf(pngBuffer: Buffer, alumnoNombre: string): Promise<Buffer> {
+  const { default: sharp } = await import("sharp");
+  const { jsPDF } = await import("jspdf");
+
   const meta = await sharp(pngBuffer).metadata();
   const w = meta.width ?? 1600;
   const h = meta.height ?? 1131;

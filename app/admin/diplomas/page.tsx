@@ -203,16 +203,16 @@ export default function AdminDiplomasPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    setBusy(false);
+    if (!res.ok) {
+      setError(`Generación: ${await readError(res)}`);
+      return;
+    }
     const data = (await res.json()) as {
       count?: number;
       errores?: string[];
       error?: string;
     };
-    setBusy(false);
-    if (!res.ok) {
-      setError(await readError(res));
-      return;
-    }
     const warn = data.errores?.length ? ` Algunos archivos fallaron: ${data.errores.slice(0, 2).join("; ")}` : "";
     setMessage(`Listo: ${data.count ?? 0} diplomas con QR, PNG y PDF.${warn}`);
     setLista("");

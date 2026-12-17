@@ -14,6 +14,7 @@ const landingRewrites = [
 });
 
 const nextConfig = {
+  serverExternalPackages: ["sharp", "qrcode"],
   typescript: {
     ignoreBuildErrors: true,
   },

@@ -1,6 +1,11 @@
 {
   "installCommand": "npm install",
   "framework": "nextjs",
+  "functions": {
+    "app/api/admin/diplomas/generar/route.ts": {
+      "maxDuration": 300
+    }
+  },
   "headers": [
     {
       "source": "/wp-content/uploads/(.*)",
