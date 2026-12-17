@@ -25,6 +25,7 @@ export function CertificadoPublicView({
 }) {
   const qrSrc = `/api/public/certificado/${token}/qr`;
   const imagenFinal = data.imagen_generada_url || null;
+  const tieneArchivo = Boolean(imagenFinal || data.pdf_generado_url);
 
   if (!data.valido) {
     return (
@@ -65,8 +66,19 @@ export function CertificadoPublicView({
             </div>
           </div>
 
+          {!tieneArchivo && (
+            <p className="certificado-alert">
+              El archivo del diploma se está actualizando. Mientras tanto puedes verificar los datos abajo y escanear el
+              QR.
+            </p>
+          )}
+
           <div className="certificado-card">
-            <div className="certificado-card__frame">
+            <div
+              className={
+                imagenFinal ? "certificado-card__frame certificado-card__frame--final" : "certificado-card__frame"
+              }
+            >
               {imagenFinal ? (
                 <img
                   src={imagenFinal}
@@ -75,39 +87,45 @@ export function CertificadoPublicView({
                   loading="eager"
                 />
               ) : (
-                <>
-                  {data.plantilla_imagen_url && (
-                    <img src={data.plantilla_imagen_url} alt="" className="certificado-card__bg" loading="eager" />
-                  )}
-                  <div className="certificado-card__overlay certificado-card__overlay--solo-nombre">
-                    <p className="certificado-card__nombre">{data.alumno_nombre}</p>
-                  </div>
-                  <div className="certificado-card__qr certificado-card__qr--small">
-                    <img src={qrSrc} width={72} height={72} alt="Código QR de validación EduKids" />
-                    <span>Validar en edukidsgt.com</span>
-                  </div>
-                  <p className="certificado-card__fallback-note">
-                    Vista temporal. Si ves «Descargar PNG/PDF», usa ese archivo como diploma oficial.
-                  </p>
-                </>
+                data.plantilla_imagen_url && (
+                  <img
+                    src={data.plantilla_imagen_url}
+                    alt=""
+                    className="certificado-card__bg certificado-card__bg--plantilla-sola"
+                    loading="eager"
+                  />
+                )
               )}
+            </div>
+
+            <div className="certificado-qr-panel" aria-label="Código QR de validación">
+              <img src={qrSrc} width={96} height={96} alt="" className="certificado-qr-panel__img" />
+              <div>
+                <strong>Validar en edukidsgt.com</strong>
+                <p className="certificado-qr-panel__hint">Escanea para confirmar este diploma.</p>
+              </div>
             </div>
           </div>
 
           <div className="certificado-downloads">
             {data.pdf_generado_url && (
-              <a className="btn-primary" href={data.pdf_generado_url} target="_blank" rel="noopener noreferrer">
+              <a className="btn-primary certificado-downloads__btn" href={data.pdf_generado_url} target="_blank" rel="noopener noreferrer">
                 Descargar PDF
               </a>
             )}
             {imagenFinal && (
-              <a className="btn-primary course-card__cta--secondary" href={imagenFinal} target="_blank" rel="noopener noreferrer">
+              <a
+                className="btn-primary course-card__cta--secondary certificado-downloads__btn"
+                href={imagenFinal}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Descargar PNG
               </a>
             )}
           </div>
 
-          <CertificadoPrintButton />
+          {tieneArchivo && <CertificadoPrintButton />}
 
           <div className="certificado-copy">
             <h1>Diploma digital EduKids</h1>
