@@ -109,12 +109,12 @@ export default function AdminDiplomasPage() {
     form.append("file", archivoPlantilla);
     form.append("nombre", nombrePlantilla.trim() || "Plantilla diploma");
     const res = await fetch("/api/admin/diplomas/plantillas", { method: "POST", body: form });
-    const data = (await res.json().catch(() => ({}))) as { plantilla?: Plantilla; error?: string };
     setBusy(false);
     if (!res.ok) {
-      setError(data.error ?? `Error ${res.status}`);
+      setError(await readError(res));
       return null;
     }
+    const data = (await res.json()) as { plantilla?: Plantilla };
     const id = data.plantilla?.id ?? null;
     if (data.plantilla) {
       setPlantillas((prev) => [data.plantilla!, ...prev.filter((p) => p.id !== data.plantilla!.id)]);

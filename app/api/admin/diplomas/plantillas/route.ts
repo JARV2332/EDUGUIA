@@ -49,6 +49,8 @@ export async function POST(request: Request) {
     return Response.json({ plantilla: data });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Error al subir plantilla";
-    return Response.json({ error: message }, { status: 400 });
+    console.error("[diplomas/plantillas POST]", err);
+    const status = message.includes("SERVICE_ROLE") || message.includes("Supabase") ? 500 : 400;
+    return Response.json({ error: message }, { status });
   }
 }
