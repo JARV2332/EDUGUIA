@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "supabase:link": "supabase link --project-ref tijbsmhzszioatizjnpd",
     "supabase:push": "supabase db push",
-    "diplomas:migrate": "node scripts/apply-diplomas-migrations.mjs"
+    "diplomas:migrate": "node scripts/apply-diplomas-migrations.mjs",
+    "supabase:sql": "node scripts/supabase-sql.mjs",
+    "supabase:check-diplomas": "node scripts/check-diplomas-db.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.41",

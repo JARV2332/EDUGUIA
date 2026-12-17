@@ -86,25 +86,48 @@ export default function AdminDiplomasPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const subirPlantilla = async () => {
+  /** Sube la plantilla y devuelve el id; null si falla. */
+  const subirPlantilla = async (silent?: boolean): Promise<string | null> => {
     if (!archivoPlantilla) {
-      setError("Selecciona la imagen o PDF exportado como imagen del diploma.");
-      return;
+      if (!silent) setError("Selecciona la imagen o PDF del diploma.");
+      return null;
     }
     setBusy(true);
     setError(null);
     const form = new FormData();
     form.append("file", archivoPlantilla);
-    form.append("nombre", nombrePlantilla);
+    form.append("nombre", nombrePlantilla.trim() || "Plantilla diploma");
     const res = await fetch("/api/admin/diplomas/plantillas", { method: "POST", body: form });
+    const data = (await res.json().catch(() => ({}))) as { plantilla?: Plantilla; error?: string };
     setBusy(false);
     if (!res.ok) {
-      setError(await readError(res));
-      return;
+      setError(data.error ?? (await readError(res)));
+      return null;
     }
-    setMessage("Plantilla subida. El sistema colocará nombre, curso y QR automáticamente.");
+    const id = data.plantilla?.id ?? null;
+    if (data.plantilla) {
+      setPlantillas((prev) => [data.plantilla!, ...prev.filter((p) => p.id !== data.plantilla!.id)]);
+      if (id) setPlantillaId(id);
+    }
+    if (!silent) {
+      setMessage("Plantilla subida. Ya puedes generar diplomas con nombre, curso y QR.");
+    }
     setArchivoPlantilla(null);
-    await load();
+    if (!id) await load();
+    return id;
+  };
+
+  const ensurePlantillaId = async (): Promise<string | null> => {
+    if (plantillaId) return plantillaId;
+    if (plantillas[0]?.id) {
+      setPlantillaId(plantillas[0].id);
+      return plantillas[0].id;
+    }
+    if (archivoPlantilla) {
+      setMessage("Subiendo plantilla automáticamente…");
+      return subirPlantilla(true);
+    }
+    return null;
   };
 
   const importarArchivo = async () => {
@@ -133,20 +156,31 @@ export default function AdminDiplomasPage() {
   };
 
   const generarLote = async () => {
-    if (!plantillaId) {
-      setError("Elige una plantilla.");
-      return;
-    }
     if (!curso.trim()) {
       setError("Indica el curso.");
       return;
     }
+    const tieneAlumnos =
+      (alumnosParaGenerar?.length ?? 0) > 0 || lista.trim().split(/\r?\n/).some((l) => l.trim());
+    if (!tieneAlumnos) {
+      setError("Agrega al menos un nombre de alumno (pega la lista o importa CSV/Excel).");
+      return;
+    }
+
+    const idPlantilla = await ensurePlantillaId();
+    if (!idPlantilla) {
+      setError(
+        "Falta la plantilla: en el paso 1 elige la imagen del diploma y pulsa «Subir plantilla», o deja el archivo elegido y vuelve a generar (se sube solo)."
+      );
+      return;
+    }
+
     setBusy(true);
     setError(null);
     setMessage("Generando diplomas (PNG, PDF y QR)… puede tardar un poco.");
 
     const payload: Record<string, unknown> = {
-      plantilla_id: plantillaId,
+      plantilla_id: idPlantilla,
       curso_por_defecto: curso,
       fecha_emision: fecha,
     };
@@ -270,8 +304,15 @@ export default function AdminDiplomasPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Nombre</Label>
-              <Input value={nombrePlantilla} onChange={(e) => setNombrePlantilla(e.target.value)} />
+              <Label>Nombre de la plantilla</Label>
+              <Input
+                value={nombrePlantilla}
+                onChange={(e) => setNombrePlantilla(e.target.value)}
+                placeholder="Ej. Diploma Robotica 2026"
+              />
+              <p className="text-xs text-muted-foreground">
+                Etiqueta interna del diseño. Los nombres de alumnos van en el paso 2.
+              </p>
             </div>
             <div className="space-y-2">
               <Label>Imagen del diploma</Label>
@@ -281,7 +322,15 @@ export default function AdminDiplomasPage() {
                 onChange={(e) => setArchivoPlantilla(e.target.files?.[0] ?? null)}
               />
             </div>
-            <Button type="button" disabled={busy} onClick={() => void subirPlantilla()}>
+            {!plantillaId && archivoPlantilla && (
+              <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100">
+                Archivo listo. Pulsa <strong>Subir plantilla</strong> o usa <strong>Generar</strong> (la sube automáticamente).
+              </p>
+            )}
+            {plantillaId && (
+              <p className="text-sm text-primary">Plantilla activa seleccionada. Puedes generar diplomas.</p>
+            )}
+            <Button type="button" disabled={busy || !archivoPlantilla} onClick={() => void subirPlantilla()}>
               <Upload className="mr-2 h-4 w-4" />
               Subir plantilla
             </Button>
