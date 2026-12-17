@@ -1,9 +1,9 @@
 export const runtime = "nodejs";
 
-import { requireLmsAdmin } from "@/lib/auth/require-lms-admin";
+import { requireDiplomaAdmin } from "@/lib/diplomas/require-diploma-admin";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = await requireLmsAdmin(request);
+  const auth = await requireDiplomaAdmin(request);
   if ("error" in auth) return auth.error;
 
   const { id } = await context.params;
@@ -18,7 +18,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return Response.json({ error: "Envía revocado: true o false" }, { status: 400 });
   }
 
-  const { data, error } = await auth.supabase
+  const { data, error } = await auth.adminDb
     .from("diploma_certificados")
     .update({ revocado: body.revocado })
     .eq("id", id)

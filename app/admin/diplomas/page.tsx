@@ -33,11 +33,17 @@ type Certificado = {
 type AlumnoRow = { alumno_nombre: string; curso_nombre: string };
 
 async function readError(res: Response) {
-  const data = (await res.json().catch(() => ({}))) as { error?: string; needsMigration?: boolean };
-  if (data.needsMigration) {
-    return "Ejecuta las migraciones 020–022 de diplomas en Supabase (o scripts/apply-diplomas-migrations.mjs).";
+  const text = await res.text();
+  try {
+    const data = JSON.parse(text) as { error?: string; needsMigration?: boolean };
+    if (data.needsMigration) {
+      return "Ejecuta las migraciones 020–022 de diplomas en Supabase (o npm run diplomas:migrate).";
+    }
+    if (data.error) return data.error;
+  } catch {
+    if (text.trim()) return text.slice(0, 300);
   }
-  return data.error ?? `Error ${res.status}`;
+  return `Error ${res.status}`;
 }
 
 export default function AdminDiplomasPage() {
@@ -64,17 +70,22 @@ export default function AdminDiplomasPage() {
 
   const load = async () => {
     setLoading(true);
+    setError(null);
     const [pRes, cRes] = await Promise.all([
       fetch("/api/admin/diplomas/plantillas"),
       fetch("/api/admin/diplomas/certificados?limit=50"),
     ]);
-    if (!pRes.ok) setError(await readError(pRes));
-    else {
+    if (!pRes.ok) {
+      setError(`Plantillas: ${await readError(pRes)}`);
+    } else {
       const pData = (await pRes.json()) as { plantillas?: Plantilla[] };
       setPlantillas(pData.plantillas ?? []);
       if (!plantillaId && pData.plantillas?.[0]) setPlantillaId(pData.plantillas[0].id);
     }
-    if (cRes.ok) {
+    if (!cRes.ok) {
+      const certErr = await readError(cRes);
+      setError((prev) => prev ?? `Certificados: ${certErr}`);
+    } else {
       const cData = (await cRes.json()) as { certificados?: Certificado[] };
       setCertificados(cData.certificados ?? []);
     }
@@ -101,7 +112,7 @@ export default function AdminDiplomasPage() {
     const data = (await res.json().catch(() => ({}))) as { plantilla?: Plantilla; error?: string };
     setBusy(false);
     if (!res.ok) {
-      setError(data.error ?? (await readError(res)));
+      setError(data.error ?? `Error ${res.status}`);
       return null;
     }
     const id = data.plantilla?.id ?? null;

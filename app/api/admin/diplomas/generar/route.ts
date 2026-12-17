@@ -1,7 +1,7 @@
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-import { requireLmsAdmin } from "@/lib/auth/require-lms-admin";
+import { requireDiplomaAdmin } from "@/lib/diplomas/require-diploma-admin";
 import { parseListaAlumnos } from "@/lib/diplomas/parse-alumnos";
 import { renderDiplomaPdf, renderDiplomaPng } from "@/lib/diplomas/render-diploma";
 import { uploadDiplomaAsset } from "@/lib/diplomas/storage";
@@ -18,7 +18,7 @@ type GenerarBody = {
 };
 
 export async function POST(request: Request) {
-  const auth = await requireLmsAdmin(request);
+  const auth = await requireDiplomaAdmin(request);
   if ("error" in auth) return auth.error;
 
   let body: GenerarBody;
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       ? body.fecha_emision
       : new Date().toISOString().slice(0, 10);
 
-  const { data: plantilla, error: plantillaError } = await auth.supabase
+  const { data: plantilla, error: plantillaError } = await auth.adminDb
     .from("diploma_plantillas")
     .select("id, imagen_url")
     .eq("id", plantillaId)
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     fecha_emision: fecha,
   }));
 
-  const { data: inserted, error } = await auth.supabase
+  const { data: inserted, error } = await auth.adminDb
     .from("diploma_certificados")
     .insert(rows)
     .select("id, token, alumno_nombre, curso_nombre, fecha_emision");
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       const imagenUrl = await uploadDiplomaAsset(cert.id, "png", pngBuffer);
       const pdfUrl = await uploadDiplomaAsset(cert.id, "pdf", pdfBuffer);
 
-      const { error: upErr } = await auth.supabase
+      const { error: upErr } = await auth.adminDb
         .from("diploma_certificados")
         .update({ imagen_generada_url: imagenUrl, pdf_generado_url: pdfUrl })
         .eq("id", cert.id);

@@ -1,7 +1,7 @@
 export const runtime = "nodejs";
 
 import JSZip from "jszip";
-import { requireLmsAdmin } from "@/lib/auth/require-lms-admin";
+import { requireDiplomaAdmin } from "@/lib/diplomas/require-diploma-admin";
 
 async function fetchBuffer(url: string): Promise<Buffer | null> {
   try {
@@ -14,7 +14,7 @@ async function fetchBuffer(url: string): Promise<Buffer | null> {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireLmsAdmin(request);
+  const auth = await requireDiplomaAdmin(request);
   if ("error" in auth) return auth.error;
 
   let body: { ids?: string[] };
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Máximo 100 archivos por ZIP." }, { status: 400 });
   }
 
-  const { data, error } = await auth.supabase
+  const { data, error } = await auth.adminDb
     .from("diploma_certificados")
     .select("id, alumno_nombre, imagen_generada_url, pdf_generado_url")
     .in("id", ids);
