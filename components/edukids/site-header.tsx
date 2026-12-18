@@ -26,13 +26,13 @@ export function SiteHeader({ current }: { current?: NavKey }) {
             />
           </Link>
 
-          <nav className="ml-auto hidden items-center gap-1 xl:flex" aria-label="Principal">
+          <nav className="ml-auto hidden items-center gap-0.5 xl:flex" aria-label="Principal">
             {MAIN_NAV.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
                 aria-current={current === item.key ? "page" : undefined}
-                className={`rounded-full px-3 py-2 text-sm font-medium text-brand-darkblue/80 transition hover:bg-brand-light hover:text-brand-darkblue ${focusRing} ${
+                className={`rounded-full px-2.5 py-2 text-sm font-medium text-brand-darkblue/80 transition hover:bg-brand-light hover:text-brand-darkblue ${focusRing} ${
                   current === item.key ? "bg-brand-cyan/10 text-brand-darkblue" : ""
                 }`}
               >

@@ -25,16 +25,18 @@ export const PLATFORM_LINKS = {
   contacto: "/comunicate-con-nosotros/",
   servicios: "/servicios/",
   galeria: "/galeria/",
+  arcade: "/arcade/",
   portafolio: "/portafolio/",
   faq: "/preguntas-frecuentes/",
 } as const;
 
-export type NavKey = "inicio" | "servicios" | "galeria" | "portafolio" | "faq" | "contacto";
+export type NavKey = "inicio" | "servicios" | "galeria" | "arcade" | "portafolio" | "faq" | "contacto";
 
 export const MAIN_NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "inicio", href: "/", label: "Inicio" },
   { key: "servicios", href: "/servicios/", label: "Servicios" },
   { key: "galeria", href: "/galeria/", label: "Galería" },
+  { key: "arcade", href: "/arcade/", label: "Arcade" },
   { key: "portafolio", href: "/portafolio/", label: "Portafolio" },
   { key: "faq", href: "/preguntas-frecuentes/", label: "FAQ" },
   { key: "contacto", href: "/comunicate-con-nosotros/", label: "Contacto" },

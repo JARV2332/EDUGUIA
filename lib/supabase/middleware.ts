@@ -10,6 +10,8 @@ const LANDING_PATHS = new Set([
   "/",
   "/servicios",
   "/galeria",
+  "/arcade",
+  "/arcade/",
   "/preguntas-frecuentes",
   "/comunicate-con-nosotros",
   "/portafolio",

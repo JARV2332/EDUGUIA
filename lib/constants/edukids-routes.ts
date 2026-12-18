@@ -3,6 +3,7 @@ export const EDUKIDS_PUBLIC_PATHS = new Set([
   "/",
   "/servicios",
   "/galeria",
+  "/arcade",
   "/preguntas-frecuentes",
   "/comunicate-con-nosotros",
   "/portafolio",
