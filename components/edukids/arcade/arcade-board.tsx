@@ -276,15 +276,20 @@ export function ArcadeBoard() {
 
       {playing && (
         <div
-          className="fixed inset-0 z-[80] flex bg-brand-darkblue p-0 sm:p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-brand-darkblue/90 p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="arcade-play-title"
+          onClick={() => setPlaying(null)}
         >
-          <div className="flex h-full w-full flex-col overflow-hidden bg-black sm:rounded-3xl">
-            <div className="flex items-center justify-between gap-3 bg-brand-darkblue px-4 py-3 text-white">
+          <div
+            className="flex w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-[#0b1224] shadow-2xl ring-1 ring-white/10"
+            style={{ maxHeight: "min(100dvh - 1.5rem, 44rem)" }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-brand-darkblue px-4 py-3 text-white">
               <div className="min-w-0">
-                <h2 id="arcade-play-title" className="truncate text-sm font-bold">
+                <h2 id="arcade-play-title" className="truncate text-sm font-bold sm:text-base">
                   {playing.title}
                 </h2>
                 <p className="truncate text-xs text-white/70">{playing.author}</p>
@@ -299,16 +304,25 @@ export function ArcadeBoard() {
               </button>
             </div>
             {playSrc ? (
-              <iframe
-                title={`Jugar ${playing.title}`}
-                src={playSrc}
-                className="min-h-0 w-full flex-1 border-0 bg-black"
-                allowFullScreen
-                sandbox="allow-popups allow-forms allow-scripts allow-same-origin"
-              />
+              <div className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-5">
+                <div className="relative aspect-[4/3] w-[min(100%,36rem,calc(58dvh*4/3))] overflow-hidden rounded-2xl bg-black shadow-lg ring-1 ring-white/10">
+                  <iframe
+                    title={`Jugar ${playing.title}`}
+                    src={playSrc}
+                    className="absolute inset-0 h-full w-full border-0 bg-black"
+                    allowFullScreen
+                    sandbox="allow-popups allow-forms allow-scripts allow-same-origin"
+                  />
+                </div>
+              </div>
             ) : (
-              <p className="grid flex-1 place-items-center px-6 text-sm text-white/80">Este juego no tiene un enlace válido.</p>
+              <p className="grid flex-1 place-items-center px-6 py-12 text-sm text-white/80">
+                Este juego no tiene un enlace válido.
+              </p>
             )}
+            <p className="shrink-0 px-4 pb-3 text-center text-[11px] text-white/45 sm:pb-4">
+              Toca fuera del recuadro o pulsa Cerrar. En el simulador puedes usar pantalla completa del navegador.
+            </p>
           </div>
         </div>
       )}
