@@ -1,5 +1,6 @@
 import { ArcadeInputError } from "@/lib/edukids/arcade/errors";
 import { MOCK_ARCADE_GAMES } from "@/lib/edukids/arcade/mock-games";
+import { makeCodeThumbUrl } from "@/lib/edukids/arcade/parse-share-id";
 import { resolveShareUrlForArcade } from "@/lib/edukids/arcade/resolve-share-client";
 import type {
   ArcadeCatalog,
@@ -193,8 +194,13 @@ export const localArcadeCatalog: ArcadeCatalog = {
     }
 
     const current = mergeGames(readAddedGames());
-    if (current.some((game) => game.shareId === shareId)) {
-      throw new ArcadeInputError("Ese juego ya está en la galería.");
+    const existing = current.find((game) => game.shareId === shareId);
+    if (existing) {
+      throw new ArcadeInputError(
+        existing.origin === "catalog"
+          ? "Este juego ya está en la galería del sitio. Búscalo en la lista y pulsa Jugar — no hace falta agregarlo otra vez."
+          : "Ese juego ya lo agregaste en este navegador.",
+      );
     }
 
     const game: ArcadeGame = {
@@ -203,7 +209,7 @@ export const localArcadeCatalog: ArcadeCatalog = {
       title,
       author,
       description,
-      thumbnailUrl: normalizeThumbnail(input.thumbnailUrl),
+      thumbnailUrl: normalizeThumbnail(input.thumbnailUrl) ?? makeCodeThumbUrl(shareId),
       votes: 0,
       createdAt: new Date().toISOString(),
       origin: "local",

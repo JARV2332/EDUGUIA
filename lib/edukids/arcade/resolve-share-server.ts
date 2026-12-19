@@ -21,9 +21,19 @@ export async function resolveMakeCodeArcadeShareId(input: string): Promise<strin
     headers: { "User-Agent": "EDUKIDS-Arcade/1.0" },
   });
 
-  const location = res.headers.get("location") ?? "";
-  const match = location.match(ARCADE_ID_IN_PATH);
-  if (match?.[1]) return canonicalizeShareId(match[1]);
+  const locationRaw = res.headers.get("location");
+  if (locationRaw) {
+    let location = locationRaw;
+    try {
+      location = new URL(locationRaw, res.url).toString();
+    } catch {
+      location = locationRaw;
+    }
+    const fromPath = parseMakeCodeShareId(location);
+    if (fromPath) return fromPath;
+    const match = location.match(ARCADE_ID_IN_PATH);
+    if (match?.[1]) return canonicalizeShareId(match[1]);
+  }
 
   return null;
 }

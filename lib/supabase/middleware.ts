@@ -31,6 +31,7 @@ export async function updateSession(request: NextRequest) {
 
   const isPublic =
     isLandingPath(path) ||
+    path.startsWith("/api/public/") ||
     path.startsWith("/auth/") ||
     path.startsWith("/share/") ||
     path === "/acceso" ||

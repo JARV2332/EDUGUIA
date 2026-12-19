@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Gamepad2, Heart, Plus, X } from "lucide-react";
 import { CircuitBackdrop } from "@/components/edukids/circuit-backdrop";
 import {
-  ArcadeInputError,
   arcadeDisplayVotes,
   localArcadeCatalog,
   readArcadeVotes,
   sortArcadeGames,
   toggleArcadeVote,
 } from "@/lib/edukids/arcade/catalog";
+import { ArcadeInputError, arcadeErrorMessage, isArcadeInputError } from "@/lib/edukids/arcade/errors";
 import { MOCK_ARCADE_GAMES } from "@/lib/edukids/arcade/mock-games";
 import { makeCodeRunSrc } from "@/lib/edukids/arcade/parse-share-id";
 import type { ArcadeGame, ArcadeSort, ArcadeVoteMark } from "@/lib/edukids/arcade/types";
@@ -128,7 +128,7 @@ export function ArcadeBoard() {
       setVotes(toggleArcadeVote(game.id));
       setNotice(null);
     } catch (error) {
-      setNotice(error instanceof ArcadeInputError ? error.message : "No se pudo registrar el voto.");
+      setNotice(arcadeErrorMessage(error, "No se pudo registrar el voto."));
     }
   }
 
@@ -139,7 +139,7 @@ export function ArcadeBoard() {
       setVotes(readArcadeVotes());
       setNotice(null);
     } catch (error) {
-      setNotice(error instanceof ArcadeInputError ? error.message : "No se pudo quitar el juego.");
+      setNotice(arcadeErrorMessage(error, "No se pudo quitar el juego."));
     }
   }
 
@@ -336,7 +336,7 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
       setError(null);
     } catch (caught) {
       setThumbFile(null);
-      setError(caught instanceof ArcadeInputError ? caught.message : "No se pudo leer la miniatura.");
+      setError(arcadeErrorMessage(caught, "No se pudo leer la miniatura."));
     }
   }
 
@@ -353,8 +353,9 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
         thumbnailUrl: thumbFile || thumbUrl || null,
       });
       await onSaved();
+      setSaving(false);
     } catch (caught) {
-      setError(caught instanceof ArcadeInputError ? caught.message : "No se pudo guardar el juego.");
+      setError(arcadeErrorMessage(caught, "No se pudo guardar el juego."));
       setSaving(false);
     }
   }
