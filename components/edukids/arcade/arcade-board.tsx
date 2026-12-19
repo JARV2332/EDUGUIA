@@ -324,6 +324,7 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
   const [thumbUrl, setThumbUrl] = useState("");
   const [thumbFile, setThumbFile] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function onThumbFile(file: File | undefined) {
@@ -344,6 +345,7 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
     event.preventDefault();
     setSaving(true);
     setError(null);
+    setHint(null);
     try {
       await localArcadeCatalog.add({
         shareUrl,
@@ -355,7 +357,13 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
       await onSaved();
       setSaving(false);
     } catch (caught) {
-      setError(arcadeErrorMessage(caught, "No se pudo guardar el juego."));
+      if (isArcadeInputError(caught) && caught.code === "duplicate-catalog") {
+        setHint(caught.message);
+        setError(null);
+      } else {
+        setError(arcadeErrorMessage(caught, "No se pudo guardar el juego."));
+        setHint(null);
+      }
       setSaving(false);
     }
   }
@@ -389,6 +397,11 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        <p className="mt-4 rounded-2xl bg-brand-light px-3 py-2.5 text-xs leading-relaxed text-brand-darkblue/80 dark:bg-white/10 dark:text-white/85">
+          Los juegos que agregas tú se guardan <strong className="font-semibold">solo en este navegador</strong>. No hace falta
+          cuenta ni base de datos.
+        </p>
 
         <label className="mt-5 block text-sm font-bold" htmlFor="arcade-share">
           Enlace de Share o código
@@ -470,15 +483,27 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
           <img src={thumbFile} alt="Vista previa de la miniatura" className="mt-3 h-24 w-full rounded-2xl object-cover" />
         )}
 
+        {hint && (
+          <div
+            className="mt-4 rounded-2xl border border-brand-cyan/40 bg-brand-cyan/10 px-3 py-3 text-sm text-brand-darkblue dark:text-white"
+            role="status"
+          >
+            <p className="font-medium">{hint}</p>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`ek-btn mt-3 inline-flex w-full items-center justify-center rounded-full bg-brand-cyan px-4 py-2.5 text-sm font-bold text-brand-darkblue ${focusRing}`}
+            >
+              Cerrar y ver la galería
+            </button>
+          </div>
+        )}
+
         {error && (
           <p className="mt-4 rounded-2xl bg-brand-coral/10 px-3 py-2 text-sm font-medium text-brand-coral" role="alert">
             {error}
           </p>
         )}
-
-        <p className="mt-4 text-xs leading-relaxed text-brand-darkblue/55 dark:text-white/55">
-          Se guarda en este navegador. La galería ya está lista para pasar los juegos a Supabase.
-        </p>
 
         <button
           type="submit"

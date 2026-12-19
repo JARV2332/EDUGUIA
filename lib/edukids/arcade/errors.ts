@@ -1,7 +1,12 @@
+export type ArcadeErrorCode = "duplicate-catalog" | "duplicate-local";
+
 export class ArcadeInputError extends Error {
-  constructor(message: string) {
+  readonly code?: ArcadeErrorCode;
+
+  constructor(message: string, code?: ArcadeErrorCode) {
     super(message);
     this.name = "ArcadeInputError";
+    this.code = code;
   }
 }
 

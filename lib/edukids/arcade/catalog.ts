@@ -198,8 +198,9 @@ export const localArcadeCatalog: ArcadeCatalog = {
     if (existing) {
       throw new ArcadeInputError(
         existing.origin === "catalog"
-          ? "Este juego ya está en la galería del sitio. Búscalo en la lista y pulsa Jugar — no hace falta agregarlo otra vez."
+          ? "Este juego ya está en la galería. Cierra este formulario, búscalo en la lista y pulsa Jugar."
           : "Ese juego ya lo agregaste en este navegador.",
+        existing.origin === "catalog" ? "duplicate-catalog" : "duplicate-local",
       );
     }
 
