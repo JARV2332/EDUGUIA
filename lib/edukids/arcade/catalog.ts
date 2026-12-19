@@ -1,5 +1,6 @@
+import { ArcadeInputError } from "@/lib/edukids/arcade/errors";
 import { MOCK_ARCADE_GAMES } from "@/lib/edukids/arcade/mock-games";
-import { parseMakeCodeShareId } from "@/lib/edukids/arcade/parse-share-id";
+import { resolveShareUrlForArcade } from "@/lib/edukids/arcade/resolve-share-client";
 import type {
   ArcadeCatalog,
   ArcadeGame,
@@ -16,12 +17,7 @@ const AUTHOR_MAX = 60;
 const DESCRIPTION_MAX = 180;
 const THUMB_MAX_CHARS = 550_000;
 
-export class ArcadeInputError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ArcadeInputError";
-  }
-}
+export { ArcadeInputError };
 
 function canStore(): boolean {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -183,10 +179,7 @@ export const localArcadeCatalog: ArcadeCatalog = {
   },
 
   async add(input: CreateArcadeGameInput) {
-    const shareId = parseMakeCodeShareId(input.shareUrl);
-    if (!shareId) {
-      throw new ArcadeInputError("Pega un enlace de Share o un código como 09729-97011-49128-49398.");
-    }
+    const shareId = await resolveShareUrlForArcade(input.shareUrl);
 
     const title = input.title.trim();
     const author = input.author.trim();

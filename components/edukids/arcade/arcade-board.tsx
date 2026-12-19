@@ -396,7 +396,7 @@ function AddGameDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
           id="arcade-share"
           value={shareUrl}
           onChange={(event) => setShareUrl(event.target.value)}
-          placeholder="https://arcade.makecode.com/09729-97011-49128-49398"
+          placeholder="https://makecode.com/_3d5htdL8oLEy o 09729-97011-49128-49398"
           className={`mt-2 ${fieldClass}`}
           autoComplete="off"
           required
