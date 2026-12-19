@@ -1,6 +1,6 @@
 import { ArcadeInputError } from "@/lib/edukids/arcade/errors";
 import { MOCK_ARCADE_GAMES } from "@/lib/edukids/arcade/mock-games";
-import { makeCodeThumbUrl } from "@/lib/edukids/arcade/parse-share-id";
+import { makeCodeThumbUrl, parseMakeCodeShareId } from "@/lib/edukids/arcade/parse-share-id";
 import { resolveShareUrlForArcade } from "@/lib/edukids/arcade/resolve-share-client";
 import type {
   ArcadeCatalog,
