@@ -24,4 +24,15 @@ export const MOCK_ARCADE_GAMES: ArcadeGame[] = [
     createdAt: "2026-12-30T17:00:00.000Z",
     origin: "catalog",
   },
+  {
+    id: "mock-nvidad-pablo-solares",
+    shareId: "51287-06702-67520-16243",
+    title: "Nvidad",
+    author: "Pablo Solares, 8 años",
+    description: "Por Pablo Solares (8 años), estudiante de Creativos 1 en EDUKIDS.",
+    thumbnailUrl: "https://cdn.makecode.com/api/51287-06702-67520-16243/thumb",
+    votes: 0,
+    createdAt: "2026-12-30T19:15:00.000Z",
+    origin: "catalog",
+  },
 ];
