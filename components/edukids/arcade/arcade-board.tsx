@@ -277,17 +277,17 @@ export function ArcadeBoard() {
 
       {playing && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-brand-darkblue/90 p-3 sm:p-6"
+          className="fixed inset-0 z-[80] flex items-stretch justify-center bg-brand-darkblue/90 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="arcade-play-title"
           onClick={() => setPlaying(null)}
         >
           <div
-            className="flex h-[min(100dvh-1.5rem,44rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-[#0b1224] shadow-2xl ring-1 ring-white/10"
+            className="flex h-[100dvh] w-full max-w-[min(100%,52rem)] flex-col overflow-hidden bg-[#0b1224] shadow-2xl sm:h-[min(96dvh,52rem)] sm:rounded-3xl sm:ring-1 sm:ring-white/10"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-brand-darkblue px-4 py-3 text-white">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-brand-darkblue px-3 py-2.5 text-white sm:px-4 sm:py-3">
               <div className="min-w-0">
                 <h2 id="arcade-play-title" className="truncate text-sm font-bold sm:text-base">
                   {playing.title}
@@ -304,8 +304,8 @@ export function ArcadeBoard() {
               </button>
             </div>
             {playSrc ? (
-              <div className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-5">
-                <div className="relative aspect-[4/3] min-h-[200px] w-[min(100%,36rem,calc(52dvh*4/3))] min-w-[280px] overflow-hidden rounded-2xl bg-[#2a2a2a] shadow-lg ring-1 ring-white/10">
+              <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-2 py-2 sm:px-4 sm:py-3">
+                <div className="relative aspect-[4/3] h-full max-h-full w-auto max-w-full overflow-hidden rounded-xl bg-[#2a2a2a] shadow-lg ring-1 ring-white/10 sm:rounded-2xl">
                   <iframe
                     key={playing.shareId}
                     title={`Jugar ${playing.title}`}
@@ -323,21 +323,19 @@ export function ArcadeBoard() {
                 Este juego no tiene un enlace válido.
               </p>
             )}
-            <p className="shrink-0 px-4 pb-3 text-center text-[11px] leading-relaxed text-white/45 sm:pb-4">
-              Toca fuera del recuadro o pulsa Cerrar.
+            <p className="shrink-0 border-t border-white/5 px-3 py-2 text-center text-[10px] leading-snug text-white/40 sm:px-4 sm:py-2.5 sm:text-[11px]">
+              Cerrar arriba · clic fuera en escritorio
               {playPageUrl && (
                 <>
-                  {" "}
-                  ¿Pantalla negra?{" "}
+                  {" · "}
                   <a
                     href={playPageUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-brand-cyan underline underline-offset-2"
                   >
-                    Abrir el juego en MakeCode
+                    Abrir en MakeCode
                   </a>
-                  .
                 </>
               )}
             </p>
