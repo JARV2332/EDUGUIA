@@ -12,7 +12,7 @@ import {
 } from "@/lib/edukids/arcade/catalog";
 import { ArcadeInputError, arcadeErrorMessage, isArcadeInputError } from "@/lib/edukids/arcade/errors";
 import { MOCK_ARCADE_GAMES } from "@/lib/edukids/arcade/mock-games";
-import { makeCodeRunSrc } from "@/lib/edukids/arcade/parse-share-id";
+import { makeCodeRunPageUrl, makeCodeRunSrc } from "@/lib/edukids/arcade/parse-share-id";
 import type { ArcadeGame, ArcadeSort, ArcadeVoteMark } from "@/lib/edukids/arcade/types";
 
 const focusRing =
@@ -106,6 +106,7 @@ export function ArcadeBoard() {
 
   const visible = useMemo(() => sortArcadeGames(games, sort, votes), [games, sort, votes]);
   const playSrc = playing ? makeCodeRunSrc(playing.shareId) : null;
+  const playPageUrl = playing ? makeCodeRunPageUrl(playing.shareId) : null;
 
   useEffect(() => {
     if (!adding && !playing) return;
@@ -283,8 +284,7 @@ export function ArcadeBoard() {
           onClick={() => setPlaying(null)}
         >
           <div
-            className="flex w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-[#0b1224] shadow-2xl ring-1 ring-white/10"
-            style={{ maxHeight: "min(100dvh - 1.5rem, 44rem)" }}
+            className="flex h-[min(100dvh-1.5rem,44rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-[#0b1224] shadow-2xl ring-1 ring-white/10"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-brand-darkblue px-4 py-3 text-white">
@@ -305,13 +305,16 @@ export function ArcadeBoard() {
             </div>
             {playSrc ? (
               <div className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-5">
-                <div className="relative aspect-[4/3] w-[min(100%,36rem,calc(58dvh*4/3))] overflow-hidden rounded-2xl bg-black shadow-lg ring-1 ring-white/10">
+                <div className="relative aspect-[4/3] min-h-[200px] w-[min(100%,36rem,calc(52dvh*4/3))] min-w-[280px] overflow-hidden rounded-2xl bg-[#2a2a2a] shadow-lg ring-1 ring-white/10">
                   <iframe
+                    key={playing.shareId}
                     title={`Jugar ${playing.title}`}
                     src={playSrc}
-                    className="absolute inset-0 h-full w-full border-0 bg-black"
+                    className="absolute inset-0 h-full w-full border-0 bg-[#2a2a2a]"
+                    allow="fullscreen; gamepad *"
                     allowFullScreen
-                    sandbox="allow-popups allow-forms allow-scripts allow-same-origin"
+                    loading="eager"
+                    sandbox="allow-popups allow-popups-to-escape-sandbox allow-forms allow-scripts allow-same-origin allow-pointer-lock"
                   />
                 </div>
               </div>
@@ -320,8 +323,23 @@ export function ArcadeBoard() {
                 Este juego no tiene un enlace válido.
               </p>
             )}
-            <p className="shrink-0 px-4 pb-3 text-center text-[11px] text-white/45 sm:pb-4">
-              Toca fuera del recuadro o pulsa Cerrar. En el simulador puedes usar pantalla completa del navegador.
+            <p className="shrink-0 px-4 pb-3 text-center text-[11px] leading-relaxed text-white/45 sm:pb-4">
+              Toca fuera del recuadro o pulsa Cerrar.
+              {playPageUrl && (
+                <>
+                  {" "}
+                  ¿Pantalla negra?{" "}
+                  <a
+                    href={playPageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-brand-cyan underline underline-offset-2"
+                  >
+                    Abrir el juego en MakeCode
+                  </a>
+                  .
+                </>
+              )}
             </p>
           </div>
         </div>

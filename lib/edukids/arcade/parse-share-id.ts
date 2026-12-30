@@ -43,15 +43,21 @@ export function parseMakeCodeShareId(input: string): string | null {
   return canonicalizeShareId(match[1]);
 }
 
-/** Parámetros de embed: solo pantalla de juego, sin footer ni controles extra. */
-const MAKECODE_RUN_EMBED =
-  "embed=1&nofooter=1&hideSimButtons=1&fullscreen=1&autofocus=1";
+/** Solo footer oculto + fondo embed; evita params que dejan el simulador en negro en iframes pequeños. */
+const MAKECODE_RUN_EMBED = "embed=1&nofooter=1";
 
 /** Iframe de juego Arcade. El `shareId` debe ser el ID con guiones ya resuelto. */
 export function makeCodeRunSrc(shareId: string): string | null {
   const id = parseMakeCodeShareId(shareId);
   if (!id) return null;
   return `https://arcade.makecode.com/---run?id=${encodeURIComponent(id)}&${MAKECODE_RUN_EMBED}`;
+}
+
+/** Abrir el juego en pestaña nueva si el embed no carga. */
+export function makeCodeRunPageUrl(shareId: string): string | null {
+  const id = parseMakeCodeShareId(shareId);
+  if (!id) return null;
+  return `https://arcade.makecode.com/---run?id=${encodeURIComponent(id)}`;
 }
 
 /** Miniatura oficial MakeCode cuando no hay imagen propia. */
