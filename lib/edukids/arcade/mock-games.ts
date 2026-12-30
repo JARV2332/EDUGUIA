@@ -13,4 +13,15 @@ export const MOCK_ARCADE_GAMES: ArcadeGame[] = [
     createdAt: "2026-01-15T15:00:00.000Z",
     origin: "catalog",
   },
+  {
+    id: "mock-santa-regalos",
+    shareId: "23519-46698-89508-10069",
+    title: "Juego de Santa atrapa regalos",
+    author: "EDUKIDS",
+    description: "Arcade navideño: ayuda a Santa a atrapar regalos. Share: makecode.com/_8iHKF2f5J3jf",
+    thumbnailUrl: "https://cdn.makecode.com/api/23519-46698-89508-10069/thumb",
+    votes: 0,
+    createdAt: "2026-12-30T17:00:00.000Z",
+    origin: "catalog",
+  },
 ];
